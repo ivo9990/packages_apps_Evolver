@@ -29,6 +29,7 @@ import android.service.controls.ControlsProviderService;
 import androidx.preference.SwitchPreferenceCompat;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
+import androidx.preference.PreferenceGroup;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.internal.widget.LockPatternUtils;
@@ -55,7 +56,7 @@ public class PowerMenuActions extends SettingsPreferenceFragment {
 
     private static final String CATEGORY_POWER_MENU_ITEMS = "power_menu_items";
 
-    private PreferenceCategory mPowerMenuItemsCategory;
+    private PreferenceGroup mPowerMenuItemsCategory;
 
     private SwitchPreferenceCompat mScreenshotPref;
     private SwitchPreferenceCompat mOnTheGoPref;
@@ -82,6 +83,11 @@ public class PowerMenuActions extends SettingsPreferenceFragment {
         mLineageGlobalActions = LineageGlobalActions.getInstance(mContext);
 
         mPowerMenuItemsCategory = findPreference(CATEGORY_POWER_MENU_ITEMS);
+        if (mPowerMenuItemsCategory == null) {
+            // power_menu_actions.xml has no "power_menu_items" category; the items
+            // sit directly on the screen.
+            mPowerMenuItemsCategory = getPreferenceScreen();
+        }
 
         for (String action : PowerMenuConstants.getAllActions()) {
             if (action.equals(GLOBAL_ACTION_KEY_SCREENSHOT)) {
@@ -101,7 +107,7 @@ public class PowerMenuActions extends SettingsPreferenceFragment {
             }
         }
 
-        if (!TelephonyUtils.isVoiceCapable(getActivity())) {
+        if (!TelephonyUtils.isVoiceCapable(getActivity()) && mEmergencyPref != null) {
             mPowerMenuItemsCategory.removePreference(mEmergencyPref);
             mEmergencyPref = null;
         }
